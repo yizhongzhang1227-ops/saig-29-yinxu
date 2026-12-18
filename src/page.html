@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>印序 PrintFlow · 印前工作台</title>
+<style>@@STYLE@@</style></head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 40 40" width="33" height="33" fill="currentColor"><path d="M4 4h22v7H11v15H4zm10 25h15V14h7v22H14z"/><path fill="#e54821" d="M14 14h12v12H14z"/></svg><b>印序</b><em>PrintFlow</em></div>
+ <button id="file" class="flat" title="项目菜单"><span id="project"></span><i data-i="ChevronDown"></i></button>
+ <div class="push"></div><div class="locked" title="设计文件只在当前浏览器处理"><i data-i="LockKeyhole"></i>本机处理</div>
+ <button class="flat icon" id="undo" title="撤销  ⌘Z"><i data-i="Undo2"></i></button><button class="flat icon" id="redo" title="重做  ⇧⌘Z"><i data-i="Redo2"></i></button><s></s>
+ <button id="import"><i data-i="Import"></i>导入</button>
+ <button id="export" class="hot"><i data-i="PackageOpen"></i>导出印刷包</button>
+</header>
+<main>
+ <aside id="left">
+ <div class="panelHead"><b>物料</b><span id="count"></span><div class="push"></div><button id="add" class="flat icon" title="新建物料"><i data-i="Plus"></i></button></div>
+ <div id="list"></div>
+ <button id="check" class="health"></button>
+ </aside>
+ <section id="center">
+  <nav><div class="seg"><button id="single"><i data-i="PanelTop"></i>画板</button><button id="all"><i data-i="LayoutGrid"></i>总览</button></div>
+  <div class="push"></div>
+  <button class="flat" id="lines"><i data-i="Scan"></i>辅助线</button><button class="flat" id="proof"><i data-i="Eye"></i>看成品</button><s></s><button class="flat icon" id="full" title="折叠侧栏  Tab"><i data-i="Maximize2"></i></button>
+  </nav>
+  <div id="stage">
+  <div id="board"><div class="corner">mm</div><canvas id="rt"></canvas><canvas id="rl"></canvas><div id="paper"><canvas id="sheet"></canvas><div id="gTrim"></div><div id="gSafe"></div><div id="dimW"></div><div id="dimH"></div></div>
+  <div id="zoom"><button id="minus" class="flat icon" title="缩小"><i data-i="Minus"></i></button><button id="percent" class="flat" title="适合窗口"></button><button id="plus" class="flat icon" title="放大"><i data-i="Plus"></i></button><s></s><button id="fit" title="居中适配" class="flat icon"><i data-i="Scan"></i></button></div></div>
+  <div id="gallery" hidden></div></div>
+  <div class="cmd"><i data-i="Terminal"></i><input id="cmd" placeholder="输入指令，例如「全部出血改为 5mm」" autocomplete="off"><button class="flat" id="quick" title="新建整套主题物料">整套排版</button><button class="flat" id="ideas" title="查看可用指令">指令示例</button><button class="icon" id="go" title="执行指令"><i data-i="CornerDownLeft"></i></button></div>
+ </section>
+ <aside id="right"><div class="panelHead"><b>印前设置</b><div class="push"></div><button class="flat icon" title="复制物料" id="duplicate"><i data-i="Copy"></i></button><button class="flat icon" id="remove" title="移除物料"><i data-i="Trash2"></i></button></div><div id="inspector"></div>
+ <div id="rightFoot"><button id="one"><i data-i="Download"></i>导出当前 PDF</button></div></aside>
+</main>
+<footer><span id="status"></span><span class="push"></span><span class="legend"><i></i>裁切边界<i></i>安全区</span><s></s><button class="flat" id="help"><i data-i="CircleHelp"></i>使用说明</button></footer>
+<input hidden type="file" id="pick">
+<dialog id="dlg"></dialog><div id="msg" role="status"></div>
+<script>@@LIB@@</script>
+<script>const icons=@@ICONS@@;
+@@ART@@
+@@ENGINE@@
+@@IMPORT@@
+@@UI@@
+</script></body></html>
