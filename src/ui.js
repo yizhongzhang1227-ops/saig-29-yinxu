@@ -57,7 +57,7 @@ function inspect(){
  let imgPanel=`<div class="rowtext">${esc(a?.name||'请先导入画稿')} ${a?'<br>'+a.w+' × '+a.h+' px':''}</div><div class="group modes" style="margin-top:9px">${[['smart','主体适配'],['fill','铺满'],['fit','完整'],['extend','补边']].map(([u,v])=>`<button data-mode="${u}" class="${u===t.mode?'chosen':''}">${v}</button>`).join('')}</div><p class="rowtext">${({smart:'按细节重心满铺，拖动可手调。',fill:'按比例满铺，拖动选择裁切区域。',fit:'保持整图比例，空余处取边缘色。',extend:'以成品框取景，向外镜像延展出血。'})[t.mode]}</p>`;
  box.innerHTML=`<div><div class="pair codes">${field('code','编号')}${field('name','物料名称')}</div>
  <label>印刷材质<input data-prop="mat" list="mats" value="${esc(t.mat)}" maxlength="34"></label>
- <datalist id="mats">${rows.map(r=>'<option>'+r[5]+'</option>').join('')}</datalist></div>
+ <datalist id="mats">${rows.map(r=>'<option>'+r[5]+'</option>').join('')}</datalist><div id="exportLabel" class="rowtext filelabel">${ic("FileText",14)}<span>${esc(printStem(t)?pdfName(t):"请补全物料名称")}</span></div></div>
  <div><h4 class="flex">成品尺寸<div class="push"></div><button class="flat" id="flip">${ic('ArrowLeftRight')}对调</button></h4>
  <div class="pair">${prop('w','宽度')}${prop('h','高度')}</div><div class="pair">${prop('b','单边出血')}${prop('safe','安全边距')}</div>
  <p class="rowtext">含出血　${rnd(t.w+2*t.b)} × ${rnd(t.h+2*t.b)} mm</p></div>
@@ -71,6 +71,7 @@ function inspect(){
  <div class="rowtext">${ck.cls==='ok'?'尺寸与出血已就绪，印前请核对画面。':esc(ck.text)}</div>
  <div class="pair" style="margin-top:8px">${field('min','检查阈值 PPI',true,false)}<button class="sm" id="precheck">全组检查</button></div></div>`;
  box.scrollTop=prev;
+ $('one').title='导出 '+pdfName(t);
  set('replace',()=>pick('current'));set('flip',()=>change({w:t.h,h:t.w}));set('resetArt',()=>change({zoom:1,ax:.5,ay:.5,mode:'smart'}));
  set('sync',()=>confirmDo('套用到全部物料',t.type==='art'?'将当前插画、配色和主副标题用于全组，各项保留原尺寸和材质。':'将这张原图用于全部尺寸，按画面细节位置重新取景。',()=>{
   if(t.type==='empty'){notify('请先导入画稿');return}remember();for(let o of items){
@@ -179,8 +180,8 @@ function review(isExport,group=items){
  const n=group.filter(t=>checks(t).err.length).length,wa=group.filter(t=>checks(t).cls==='warn').length;
  modal((isExport?'导出确认':'印前检查')+'　'+group.length+' 项',
  `<p>${n?'有 '+n+' 项未通过，点击编号返回修正。':wa?'有 '+wa+' 项需人工检查。请核对提示后再导出。':'所有物料均通过自动检查。请确认文字和标志没有被遮挡。'}</p>
- <table><thead><tr><th>编号</th><th>名称与材质</th><th>净尺寸 mm</th><th>出血</th><th>PPI</th><th>结果</th></tr></thead><tbody>${group.map(t=>{let v=checks(t);return `<tr><td><button class="flat" data-return="${items.indexOf(t)}">${esc(t.code)}</button></td><td>${esc(t.name)}<br><span class="mono">${esc(t.mat)}</span></td><td>${t.w} × ${t.h}</td><td>${t.b}</td><td>${t.type==='empty'?'—':ppi(t)}</td><td class="${v.cls}">${esc(v.text)}</td></tr>`}).join('')}</tbody></table>
- <p class="sm">每份 PDF 使用 RGB，裁切线和材质在出血区外。纸张四边各多 10 mm，交印按成品框裁切。PPI 指当前缩放下可用像素上限。</p>
+ <table><thead><tr><th>编号</th><th>导出文件与材质</th><th>净尺寸 mm</th><th>出血</th><th>PPI</th><th>结果</th></tr></thead><tbody>${group.map(t=>{let v=checks(t);return `<tr><td><button class="flat" data-return="${items.indexOf(t)}">${esc(t.code)}</button></td><td>${esc(pdfName(t))}<br><span class="mono">${esc(t.mat)}</span></td><td>${t.w} × ${t.h}</td><td>${t.b}</td><td>${t.type==='empty'?'—':ppi(t)}</td><td class="${v.cls}">${esc(v.text)}</td></tr>`}).join('')}</tbody></table>
+ <p class="sm">文件名为「物料名称_编号.pdf」。材质、净尺寸、出血、色彩与分辨率都印在上方白边。四边各留 10 mm，按成品框裁切。</p>
  <div class="tail"><button id="csvReport">下载清单</button><button id="doExport" class="hot" ${n?'disabled':''}>${wa?'确认后':''}${group===items?'导出 ZIP':'导出 PDF'}</button></div>`,true);
  dlg.querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>{closeDlg();select(+b.dataset.return)});
  set('csvReport',()=>grab(report(group),'印前清单.csv','text/csv'));set('doExport',()=>produce(group))
@@ -191,7 +192,7 @@ async function produce(group){
   busy(many?'正在生成印刷包':'正在生成 PDF',group.length);
   progress(0,group[0].code+' · '+group[0].name);await sleep(35);
   let result=many?await build(group,(i,t)=>progress(i,t.code+' · '+t.name)):await pdf(group[0]);
-  const name=many?cleanName(job)+'-印刷包.zip':group[0].code+'.pdf';
+  const name=many?cleanName(job)+'-印刷包.zip':pdfName(group[0]);
   grab(result,name,many?'application/zip':'application/pdf');closeDlg();notify('下载已开始　'+name)
  }catch(e){showError(e)}
 }
@@ -238,7 +239,7 @@ function setup(){
  new ResizeObserver(()=>showBoard()).observe($('stage'));
  set('go',()=>execText($('cmd').value));$('cmd').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('go').click()}};
  set('ideas',()=>menu('排版指令', ['为汉口黑胶音乐节生成整套物料','全部出血改为 5mm','A02 尺寸改为 42x29.7cm，材质改为5mm 雪弗板','当前改为 210x297，安全边距 6','全组叠字 江岸冬日市集','印前检查'].map(s=>['CornerDownLeft',s,'填入指令栏，按回车预览',()=>{$('cmd').value=s;$('cmd').focus()}]),'<p>本地规则解析，可指定编号、当前或全组，默认单位 mm。</p>'));
- set('help',()=>modal('印序使用说明','<p><b>01　先导入表格，再选画稿</b><br>同一编号会保留已有稿件。选择「按编号批量配稿」可用自己的文件替换样稿。也可以拖一张图片到画板。</p><p><b>02　核对位置</b><br>直接拖动插画或叠字，按住 Shift 拖动画布。红线是裁切边界，青色虚线为安全区，屏幕上的辅助线不会印出来。100% 表示适合窗口。</p><p><b>03　检查与导出</b><br>检查通过后，右上角可一键下载印刷包。编号重复、缺稿等会阻止出片。低清、裁图等需人工确认。比例吻合的设计稿默认向外镜像补边，比例相差很大时自动保留整幅并取边缘色填底。图片主体按细节重心估算，无法识别图片内的文字或商标含义。单页 PDF 将栅格化，所有成品为 RGB。</p><p><b>04　保留项目</b><br>点顶栏项目名下载工程，下次打开 .pfjob 继续修改。刷新页面会重置。⌘Z 撤销，方向键切换物料，Esc 关闭对话框。</p>'));
+ set('help',()=>modal('印序使用说明','<p><b>01　先导入表格，再选画稿</b><br>同一编号会保留已有稿件。选择「按编号批量配稿」可用自己的文件替换样稿。也可以拖一张图片到画板。</p><p><b>02　核对位置</b><br>直接拖动插画或叠字，按住 Shift 拖动画布。红线是裁切边界，青色虚线为安全区，屏幕上的辅助线不会印出来。100% 表示适合窗口。</p><p><b>03　检查与导出</b><br>右上角一键导出。文件名为「物料名称_编号.pdf」，物料信息在 PDF 上方白边。编号重复、缺稿等会阻止出片。低清、裁图等需人工确认。比例吻合的设计稿默认向外镜像补边，比例相差很大时自动保留整幅并取边缘色填底。图片主体按细节重心估算，无法识别图片内的文字或商标含义。单页 PDF 将栅格化，所有成品为 RGB。</p><p><b>04　保留项目</b><br>点顶栏项目名下载工程，下次打开 .pfjob 继续修改。刷新页面会重置。⌘Z 撤销，方向键切换物料，Esc 关闭对话框。</p>'));
  document.onkeydown=e=>{
   if(dlg.open||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}

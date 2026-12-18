@@ -96,6 +96,8 @@ function attach(t,key){
 }
 function match(name){
  let stem=name.replace(/\.[^.]*$/,'').toUpperCase();
+ const named=items.findIndex(t=>printStem(t).toUpperCase()===stem.normalize('NFC'));
+ if(named>=0)return named;
  return items.map((t,i)=>({i,id:t.code.toUpperCase()})).filter(o=>o.id===stem||['-','_',' '].some(s=>stem.startsWith(o.id+s))).sort((a,b)=>b.id.length-a.id.length)[0]?.i
 }
 async function images(files,mode){
