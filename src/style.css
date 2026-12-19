@@ -120,3 +120,8 @@ html body ui-appearance > select {
   :root[data-ui] .filelabel span {color:var(--ui-muted)}
   :root[data-ui] button.hot {background:var(--ui-action);color:var(--ui-on)}
 }
+
+.pf-advice {margin:10px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.pf-advice small {margin-left:12px;color:var(--muted)}
+.pf-advice p {margin:12px 0 0;line-height:1.7;color:var(--ink)}
+@media print {.pf-advice{display:none}}
