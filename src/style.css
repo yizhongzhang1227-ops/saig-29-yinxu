@@ -30,3 +30,93 @@ body.focus main{grid-template-columns:100%}body.focus aside{display:none}#board.
 
 #inspector .filelabel{display:flex;align-items:center;gap:6px;color:#48574e;margin-top:9px;font-size:12px;line-height:1.5}
 .filelabel svg{color:#77847c}.filelabel span{word-break:break-word}dialog.wide{width:780px}
+
+/* Appearance controls are screen-only. Keep the original palette for print. */
+ui-appearance {
+  display:inline-flex; position:relative; flex:none; align-items:center; gap:6px;
+  height:34px; padding:0 10px; border:1px solid color-mix(in srgb, currentColor 23%, transparent);
+  border-radius:18px; font:550 13px/1.2 system-ui,sans-serif; white-space:nowrap;
+  letter-spacing:0; color:inherit; cursor:pointer; vertical-align:middle;
+}
+ui-appearance::before {
+  content:""; box-sizing:border-box; width:14px; height:14px; border:1.5px solid;
+  border-radius:50%; background:linear-gradient(90deg,currentColor 50%,transparent 50%);
+}
+ui-appearance:hover { background:color-mix(in srgb,currentColor 8%,transparent) }
+ui-appearance:focus-within { outline:2px solid currentColor; outline-offset:2px }
+html body ui-appearance > select {
+  position:absolute!important; inset:0!important; margin:0!important; opacity:0!important;
+  width:100%!important; min-width:0!important; height:100%!important; min-height:0!important;
+  display:block!important; cursor:pointer; padding:0!important; font-size:16px; z-index:1;
+}
+@media(max-width:540px) {
+  ui-appearance {font-size:12px; height:32px; padding:0 7px; gap:4px}
+  ui-appearance::before {width:12px; height:12px}
+}
+@media(max-width:375px) {ui-appearance::before {display:none}}
+@media print {ui-appearance {display:none!important}}
+
+@media screen {
+  :root[data-ui=light] {
+    color-scheme:light; --ui-page:#f5f6f8; --ui-card:#fff; --ui-soft:#edf0f3;
+    --ui-text:#17191c; --ui-muted:#505a65; --ui-line:#d1d7dd; --ui-hit:#e0e6ed;
+    --ui-accent:#2059a4; --ui-good:#116547; --ui-warn:#983917; --ui-action:#20242b;
+    --ui-okbg:#e5f5ed; --ui-warnbg:#ffefe3; --ui-on:#fff;
+  }
+  :root[data-ui=dark] {
+    color-scheme:dark; --ui-page:#101113; --ui-card:#1b1d21; --ui-soft:#25282e;
+    --ui-text:#f3f5f7; --ui-muted:#b8c0ca; --ui-line:#414750; --ui-hit:#343c48;
+    --ui-accent:#aacaFF; --ui-good:#81dfb4; --ui-warn:#ffb68f; --ui-action:#f0f2f6;
+    --ui-okbg:#16382e; --ui-warnbg:#462d20; --ui-on:#16181a;
+  }
+  :root[data-ui], :root[data-ui] body {background:var(--ui-page);color:var(--ui-text)}
+  :root[data-ui] dialog {background:var(--ui-card);color:var(--ui-text);border-color:var(--ui-line)}
+  :root[data-ui] :is(input:not([type=range],[type=color],[type=radio],[type=checkbox]),textarea,select) {
+    color:var(--ui-text);background-color:var(--ui-card);border-color:var(--ui-line)
+  }
+  :root[data-ui] :is(input,textarea)::placeholder {color:var(--ui-muted);opacity:1}
+  :root[data-ui] ui-appearance {color:var(--ui-text)}
+  :root[data-ui] :focus-visible {outline:2px solid var(--ui-accent);outline-offset:2px}
+  :root[data-ui] ui-appearance:focus-within {outline-color:var(--ui-accent)}
+
+  :root[data-ui], :root[data-ui] body {
+    --ink:var(--ui-text);
+    --red:var(--ui-warn);
+    --green:var(--ui-good);
+    --muted:var(--ui-muted);
+    --line:var(--ui-line);
+    --pale:var(--ui-soft);
+  }
+  :root[data-ui] :is(
+    body, header, aside, button,
+    input, select, textarea, #zoom,
+    .seg .on, .cmd input, #quick, footer,
+    nav
+  ) {background:var(--ui-card)}
+  :root[data-ui] :is(
+    #count, .health, .seg, #rt,
+    #rl, .corner, th, .block
+  ) {background:var(--ui-soft)}
+  :root[data-ui] :is(
+    button:not(.hot):hover, button.flat.on, #list button.active, .group button.chosen,
+    nav .flat.on, .tile:hover
+  ) {background:var(--ui-hit)}
+  :root[data-ui] :is(
+    button:not(.hot), #count, .meta, .seg .on
+  ) {color:var(--ui-text)}
+  :root[data-ui] :is(
+    .meta i, .locked, .meta strong small, footer,
+    .mono, .seg button:not(.on)
+  ) {color:var(--ui-muted)}
+  :root[data-ui] :is(
+    .hot, .hot:hover, #msg
+  ) {background:var(--ui-action);color:var(--ui-on)}
+
+  :root[data-ui] #stage {background-color:var(--ui-soft)}
+  :root[data-ui] #paper {color:#212320;background:white;color-scheme:light}
+  :root[data-ui] .hot:hover {filter:brightness(.88)}
+  @media(max-width:1070px){header .locked{display:none}}
+
+  :root[data-ui] .filelabel span {color:var(--ui-muted)}
+  :root[data-ui] button.hot {background:var(--ui-action);color:var(--ui-on)}
+}
