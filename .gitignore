@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+印序.html
+*.pfjob
+*.pdf
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.xlsx
+*.csv
+*.mp4
+*.db
+*.sqlite*
+.env*
