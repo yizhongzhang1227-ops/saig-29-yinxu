@@ -1,5 +1,7 @@
 # 印序 · 十张图稿，按编号交付
 
+[▶ 在线播放 · 1080p](https://yizhongzhang1227-ops.github.io/saig-29-yinxu/demo/29/)　·　[直接试用](https://yizhongzhang1227-ops.github.io/saig-29-yinxu/)　·　[下载 MP4](https://yizhongzhang1227-ops.github.io/saig-29-yinxu/demo/29/demo.mp4)
+
 **SAIG 第 29 题　 /　 设计稿一键出印刷文件　 /　 04:01**
 
 [观看原片](demo.mp4)　·　[直接下载 MP4](https://raw.githubusercontent.com/yizhongzhang1227-ops/saig-29-yinxu/review-20261219/29/demo.mp4)　·　[十份模拟 PDF 与验收表](acceptance.md)　·　[逐段讲稿](transcript.md)　·　[AI 使用与引用](CITATIONS.md)
