@@ -123,6 +123,11 @@ html body ui-appearance > select {
   :root[data-ui] .filelabel span {color:var(--ui-muted)}
   :root[data-ui] button.hot {background:var(--ui-action);color:var(--ui-on)}
 }
+
+.pf-advice {margin:10px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.pf-advice small {margin-left:12px;color:var(--muted)}
+.pf-advice p {margin:12px 0 0;line-height:1.7;color:var(--ink)}
+@media print {.pf-advice{display:none}}
 </style></head>
 <body>
 <header>
@@ -914,13 +919,57 @@ function addtext(){
  function commit(arr){remember();arr.forEach(t=>Object.assign(t,{overlay:$('over').value,os:+$('os').value/100,ink:$('ink').value}));closeDlg();render()}
  set('osave',()=>commit([t]));set('oall',()=>commit(items))
 }
+// Only the local companion adds this marker. Downloadable and hosted static
+// builds keep connect-src 'none' and never send design files or command text.
+const printExamples = {
+  "print": [
+    "送印前复核",
+    "请将最终版文本与客户签样逐字核对标题、正文和标点，标出差异交负责人确认。请将文件出血设置和材质标注分别对照印厂工艺单中的裁切要求与用纸说明，逐项登记待核项。"
+  ],
+  "warning": [
+    "印前有待复核项",
+    "请对照页面边界提示与成品裁切线、出血线，逐项复核各元素的位置及越界情况。再对照原始图像与置入后的实际尺寸、分辨率和缩放比例，逐处核查清晰度提示并记录待确认项。"
+  ],
+  "block": [
+    "印前存在阻断项",
+    "请将阻断项清单逐项与待印文件、编号及版本标记对照，标出文件对应和编号的不一致项。请按成品尺寸标注复核版面尺寸，修正后把更新清单与文件提交人工复核确认。"
+  ]
+}
+const printLive = () => location.origin === 'http://127.0.0.1:18729' && !!document.querySelector('meta[name="print-advice"]')
+async function printAdvice(topic) {
+ const button=$('advise'), note=$('origin'), out=$('tip')
+ const [label,sample]=printExamples[topic]
+ const source='DeepSeek V4.1 Flash 1214 [6] · '
+ button.disabled=true
+ out.hidden=false
+ out.textContent=label+' · '+sample
+ if(!printLive()) {
+   note.textContent=source+'离线示例，未读取图稿。实时生成需运行本机服务。'
+   button.disabled=false
+   return
+ }
+ note.textContent=source+'正在生成，仅传问题类别。先显示离线示例。'
+ try {
+   const r=await fetch('/advice',{method:'POST',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(21000),
+     headers:{'Content-Type':'application/json'},body:JSON.stringify({topic})})
+   const result=await r.json()
+   if(!r.ok || result.model!=='deepseek-v4.1-flash-1214'||!result.text)throw Error()
+   out.textContent=label+' · '+result.text
+   note.textContent=source+'实时生成，仅供人工复核'
+ }catch{note.textContent=source+'通道不可用，保留离线示例'}
+ finally{button.disabled=false}
+}
+
 function review(isExport,group=items){
  const n=group.filter(t=>checks(t).err.length).length,wa=group.filter(t=>checks(t).cls==='warn').length;
  modal((isExport?'导出确认':'印前检查')+'　'+group.length+' 项',
  `<p>${n?'有 '+n+' 项未通过，点击编号返回修正。':wa?'有 '+wa+' 项需人工检查。请核对提示后再导出。':'所有物料均通过自动检查。请确认文字和标志没有被遮挡。'}</p>
+ <div class="pf-advice"><button type="button" class="sm" id="advise">AI 印前建议</button><small id="origin">DeepSeek V4.1 Flash 1214 [6] · ${printLive()?'按需实时生成':'离线示例'} · 原稿留在本机</small>
+ <p role="status" id="tip" hidden></p></div>
  <table><thead><tr><th>编号</th><th>导出文件与材质</th><th>净尺寸 mm</th><th>出血</th><th>PPI</th><th>结果</th></tr></thead><tbody>${group.map(t=>{let v=checks(t);return `<tr><td><button class="flat" data-return="${items.indexOf(t)}">${esc(t.code)}</button></td><td>${esc(pdfName(t))}<br><span class="mono">${esc(t.mat)}</span></td><td>${t.w} × ${t.h}</td><td>${t.b}</td><td>${t.type==='empty'?'—':ppi(t)}</td><td class="${v.cls}">${esc(v.text)}</td></tr>`}).join('')}</tbody></table>
  <p class="sm">文件名为「物料名称_编号.pdf」。材质、净尺寸、出血、色彩与分辨率都印在上方白边。四边各留 10 mm，按成品框裁切。</p>
  <div class="tail"><button id="csvReport">下载清单</button><button id="doExport" class="hot" ${n?'disabled':''}>${wa?'确认后':''}${group===items?'导出 ZIP':'导出 PDF'}</button></div>`,true);
+ set('advise',()=>printAdvice(n?'block':wa?'warning':'print'));
  dlg.querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>{closeDlg();select(+b.dataset.return)});
  set('csvReport',()=>grab(report(group),'印前清单.csv','text/csv'));set('doExport',()=>produce(group))
 }
